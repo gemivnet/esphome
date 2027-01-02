@@ -3076,6 +3076,20 @@ def test_clean_build_full_without_build_path(
     assert not idedata_cache.exists()
 
 
+@patch("esphome.writer.CORE")
+def test_clean_build_idedata_already_deleted(
+    mock_core: MagicMock,
+    tmp_path: Path,
+) -> None:
+    """An idedata cache that another process deletes first is not an error."""
+    mock_core.build_path = None
+    mock_core.name = "test"
+    idedata_dir = mock_core.relative_internal_path.return_value
+    idedata_dir.glob.return_value = [tmp_path / "test.json"]
+
+    clean_build(clear_pio_cache=False, full=True)
+
+
 @pytest.mark.parametrize(
     "yaml_text",
     ["- just\n- a list\n", "esphome: not-a-dict\n"],
